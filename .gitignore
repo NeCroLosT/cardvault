@@ -1,0 +1,14 @@
+node_modules/
+frontend/dist/
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.env
+.env.*
+!/.env.example
+runtime/logs/*
+!runtime/logs/.gitkeep
+*.pid
+.DS_Store
+Thumbs.db

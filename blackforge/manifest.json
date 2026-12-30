@@ -1,0 +1,46 @@
+{
+  "manifestVersion": 1,
+  "projectId": "cardvault",
+  "name": "CARDVAULT",
+  "displayName": "CARDVAULT · TCG Collection System",
+  "description": "Local-first TCG collection manager, card catalogue, printing tracker and collector workspace.",
+  "projectKind": "application",
+  "lifecycle": "active-development",
+  "blackforge": {
+    "managedProject": true,
+    "agentMayWorkOnProject": true,
+    "userAuthorized": true,
+    "entryInstructions": "AGENTS.md",
+    "projectContext": "blackforge/PROJECT_CONTEXT.md",
+    "taskDirectory": "blackforge/tasks",
+    "architecture": "docs/ARCHITECTURE.md",
+    "status": "docs/STATUS.md",
+    "accessIntent": {
+      "read": true,
+      "write": true,
+      "execute": true,
+      "scope": ["source", "tests", "scripts", "documentation", "project-configuration"],
+      "outsideProjectRoot": false
+    },
+    "protectedPaths": ["%LOCALAPPDATA%/CARDVAULT", "runtime/logs", "user-imports", "backups"],
+    "requiredWorkflow": ["inspect", "plan", "implement", "test", "review", "document"],
+    "safetyRules": [
+      "Do not modify BlackForge Core from this project.",
+      "Do not delete or reset user collection data.",
+      "Do not run destructive migrations against the active database.",
+      "Do not mark unverified card printing metadata as official."
+    ]
+  },
+  "technology": {
+    "frontend": ["React", "TypeScript", "Vite"],
+    "backend": ["Python", "FastAPI", "SQLite"],
+    "desktopTarget": "Tauri 2 (future integration)",
+    "communication": "REST"
+  },
+  "commands": {
+    "api": "python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8765",
+    "frontend": "npm run dev -- --host 127.0.0.1 --port 5173",
+    "tests": "python -m pytest -q",
+    "build": "npm run build"
+  }
+}
