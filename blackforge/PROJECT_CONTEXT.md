@@ -22,7 +22,7 @@ Build a capable, local-first alternative that combines the strongest publicly do
 
 ## Current implementation state
 
-The 0.1.0 build contains a themed application shell, a local FastAPI API, SQLite schema, synthetic demo catalogue fixtures, searchable catalogue, collection CRUD, basic storage locations and CSV export. Scanner recognition, verified complete card/printing data, price feeds, sets, decks, wishlist UI and native Tauri packaging are not yet implemented.
+The 0.3.1 build contains a themed application shell, local FastAPI API, versioned SQLite migrations through schema v4, automatic pre-migration snapshots, integrity-checked backup/restore, synthetic demo fixtures, configurable binder pages and pockets, occupied/free pocket views, collection CRUD, CSV export, and a multilingual Yu-Gi-Oh! catalogue importer with visible download progress/retries and search UI backed by ygjson release data. The importer verifies source checksums and metadata, snapshots before import, and does not download card art or prices. Archetypes/sealed-products/legality domains, physical-card authentication, camera recognition, price feeds, sets-progress UI, decks, wishlist UI and native Tauri packaging remain future work.
 
 ## How BlackForge should work here
 
@@ -41,7 +41,7 @@ The active collection database is user data. Default Windows location: `%LOCALAP
 ## Immediate priorities
 
 1. Validate and improve the current MVP.
-2. Add robust collection organization: binders, boxes, pages and slots.
+2. Extend collection organization with bulk editing, box compartments and physical inventory workflows.
 3. Design an import pipeline with source provenance and deduplication.
 4. Build a verified printing catalogue with language, region, set code, rarity, edition and promo/event distinctions.
 5. Implement scanner capture and recognition with a confidence/review workflow.

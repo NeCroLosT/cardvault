@@ -1,6 +1,6 @@
 # CARDVAULT Architecture
 
-**Version:** 0.1.0 · **Status:** Initial MVP scaffold
+**Version:** 0.3.0 · **Status:** Yu-Gi-Oh! source catalogue integration
 
 ## 1. Product boundaries
 
@@ -15,17 +15,17 @@ CARDVAULT
 ├── FastAPI (application/API layer)
 │   ├── validation
 │   ├── collection/catalogue operations
+│   ├── schema migration runner
+│   ├── verified SQLite backup/restore endpoints
 │   └── export endpoints
 ├── SQLite (domain persistence)
-│   ├── cards and names
-│   ├── sets and printings
-│   ├── collection and storage
-│   ├── decks / wishlist / sealed products
-│   └── price snapshots / scan sessions
-└── External source adapters (future)
-    ├── public card catalogue sources
-    ├── official verification references
-    └── permitted price datasets
+│   ├── cards, multilingual names and text
+│   ├── sets, translations and exact printings
+│   ├── collection and physical storage
+│   ├── decks / wishlist / sealed products (future UI)
+│   └── price snapshots / scan sessions (future integrations)
+└── External source adapters
+    └── ygjson Yu-Gi-Oh! dataset importer (checksummed release files)
 ```
 
 ## 3. Source and data separation
@@ -34,17 +34,17 @@ CARDVAULT
 - Local collection database: `%LOCALAPPDATA%\\CARDVAULT\\cardvault.sqlite3` by default on Windows, overridable with `CARDVAULT_DATA_DIR` or `CARDVAULT_DB_PATH`.
 - Logs and PID files: `runtime/logs` (rebuildable).
 - Imported source files: future `user-imports` or a separately selected location.
-- Backups: explicit user data area, never inside the source archive by default.
+- Backups: `%LOCALAPPDATA%\CARDVAULT\backups` by default, alongside but separate from the active database.
 
 ## 4. Domain model
 
 `card` is the canonical game entity. `printing` represents an actual language/region/set/rarity/edition/finish instance. `collection_item` represents one owned position/quantity of a printing. This separation is mandatory: two different printings of one card must not collapse into one inventory identity.
 
-The initial SQL schema was created in CARDVAULT Starter v0.1. It is included at `database/schema.sql`. A formal versioned migration system is a hardening task, not yet complete.
+The version 1 baseline is `database/schema.sql`. Existing databases are automatically snapshotted before a pending migration is applied. Schema v3 adds configurable binder page geometry and enforces a unique inventory record per pocket. Schema v4 adds source provenance, multilingual card text, set translations, printing-level product identifiers, and detailed card facts such as rank, Link/Pendulum attributes, type-line, aliases, archetype tags and current legality snapshots. Incremental migrations are sequential SQL files in `database/migrations/`; each migration and its version record are committed in one transaction. See `database/migrations/README.md`.
 
 ## 5. Provenance and confidence
 
-Every source-supplied record should retain its provider, external identifier, retrieval date/version and raw hash where available. Printings have a verification status. Unverified or disputed data must remain visibly distinguishable. Demo fixtures use a synthetic data source and synthetic `DEMO-*` codes.
+Every source-supplied record should retain its provider, external identifier, retrieval date/version and raw hash where available. The ygjson importer records source identifiers and dataset version/date and verifies published SHA-256 checksums before import. `source-confirmed` means present in the upstream dataset, not physical-card authentication. Unverified or disputed data must remain visibly distinguishable. Demo fixtures use a synthetic data source and synthetic `DEMO-*` codes. See `docs/CATALOG_SOURCES.md`.
 
 ## 6. BlackForge integration
 

@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$Destination = 'G:\workspaces\Projects\cardvault',
     [string]$BlackForgeRoot = 'G:\workspaces\Blackforge',
@@ -10,6 +10,15 @@ $ErrorActionPreference = 'Stop'
 $SourceRoot = [IO.Path]::GetFullPath($PSScriptRoot)
 $Destination = [IO.Path]::GetFullPath($Destination)
 $SamePath = [string]::Equals($SourceRoot.TrimEnd('\'), $Destination.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)
+$SourcePrefix = $SourceRoot.TrimEnd('\') + '\'
+$DestinationPrefix = $Destination.TrimEnd('\') + '\'
+
+if (-not $SamePath -and (
+    $SourceRoot.StartsWith($DestinationPrefix, [StringComparison]::OrdinalIgnoreCase) -or
+    $Destination.StartsWith($SourcePrefix, [StringComparison]::OrdinalIgnoreCase)
+)) {
+    throw 'Source and destination cannot be nested inside one another. No files were copied.'
+}
 
 Write-Host 'CARDVAULT installer' -ForegroundColor Yellow
 Write-Host "Source:      $SourceRoot"
@@ -26,8 +35,8 @@ if (-not $SamePath) {
         $Parent = Split-Path -Parent $Destination
         New-Item -ItemType Directory -Force -Path $Parent | Out-Null
         New-Item -ItemType Directory -Force -Path $Destination | Out-Null
-        $ExcludeDirs = @('.git', '.venv', 'node_modules', '__pycache__', '.pytest_cache', 'dist', 'runtime', 'data')
-        $ExcludeFiles = @('*.pyc', '*.pid', '.env')
+        $ExcludeDirs = @('.git', '.venv', 'node_modules', '__pycache__', '.pytest_cache', 'dist', 'runtime', 'data', 'backups', 'catalog-cache', '_maintenance_backups')
+        $ExcludeFiles = @('*.pyc', '*.pid', '.env', '.env.*', 'registration.json', '*.sqlite', '*.sqlite3', '*.db', '*.sqlite-wal', '*.sqlite-shm', '*.sqlite3-wal', '*.sqlite3-shm', '*.db-wal', '*.db-shm', '*.bak', '*.backup')
         $RoboArgs = @($SourceRoot, $Destination, '/E', '/COPY:DAT', '/DCOPY:DAT', '/R:2', '/W:1', '/NFL', '/NDL', '/NP')
         if ($ExcludeDirs.Count -gt 0) {
             $RoboArgs += '/XD'
@@ -45,22 +54,13 @@ if (-not $SamePath) {
 
 New-Item -ItemType Directory -Force -Path (Join-Path $Destination 'runtime\logs') | Out-Null
 
-$Git = Get-Command git -ErrorAction SilentlyContinue
 $VcsType = 'none'
-if ($Git -and -not (Test-Path -LiteralPath (Join-Path $Destination '.git'))) {
-    & git -C $Destination init | Out-Null
-    if ($LASTEXITCODE -eq 0) {
-        & git -C $Destination add -A
-        if ($LASTEXITCODE -eq 0) {
-            & git -C $Destination -c user.name='CARDVAULT Bootstrap' -c user.email='cardvault-bootstrap@local.invalid' commit -m 'chore: establish CARDVAULT project baseline' | Out-Null
-            if ($LASTEXITCODE -eq 0) { $VcsType = 'git' }
-        }
-    }
-} elseif (Test-Path -LiteralPath (Join-Path $Destination '.git')) {
+if (Test-Path -LiteralPath (Join-Path $Destination '.git')) {
     $VcsType = 'git'
+    Write-Host 'Existing Git repository detected. No Git commands were executed.' -ForegroundColor Green
+} else {
+    Write-Host 'No Git repository detected. Automatic initialization and commits are disabled.' -ForegroundColor DarkYellow
 }
-if (Test-Path -LiteralPath (Join-Path $Destination '.git')) { $VcsType = 'git' }
-
 if (-not $SkipBlackForgeRegistration) {
     $RegistryPath = Join-Path $BlackForgeRoot 'workspace\registry\projects.json'
     $ProjectSchemaPath = Join-Path $BlackForgeRoot 'workspace\registry\schemas\project.schema.json'
@@ -116,8 +116,42 @@ if (-not $SkipBlackForgeRegistration) {
             registered_at = (Get-Date).ToUniversalTime().ToString('o')
             access_flags_are_metadata_only = $true
         }
-        $RegistrationJson = $RegistrationInfo | ConvertTo-Json -Depth 10
-        [IO.File]::WriteAllText((Join-Path $Destination 'blackforge\registration.json'), $RegistrationJson, ([System.Text.UTF8Encoding]::new($false)))
+        $RegistrationPath = Join-Path $Destination 'blackforge\registration.json'
+
+        if (Test-Path -LiteralPath $RegistrationPath) {
+            $ExistingMarker = Get-Content -LiteralPath $RegistrationPath -Raw -Encoding UTF8 | ConvertFrom-Json
+
+            if (
+                $ExistingMarker.project_id -ne 'cardvault' -or
+                -not [string]::Equals(
+                    [IO.Path]::GetFullPath([string]$ExistingMarker.project_path).TrimEnd('\'),
+                    $Destination.TrimEnd('\'),
+                    [StringComparison]::OrdinalIgnoreCase
+                ) -or
+                -not [string]::Equals(
+                    [IO.Path]::GetFullPath([string]$ExistingMarker.registry_path).TrimEnd('\'),
+                    [IO.Path]::GetFullPath($RegistryPath).TrimEnd('\'),
+                    [StringComparison]::OrdinalIgnoreCase
+                )
+            ) {
+                throw "Existing local BlackForge registration does not match this installation. It was preserved."
+            }
+
+            Write-Host 'Existing local BlackForge registration validated and preserved.' -ForegroundColor Green
+        } else {
+            $RegistrationJson = $RegistrationInfo | ConvertTo-Json -Depth 10
+            $RegistrationTemp = "$RegistrationPath.tmp"
+
+            [IO.File]::WriteAllText(
+                $RegistrationTemp,
+                $RegistrationJson,
+                ([System.Text.UTF8Encoding]::new($false))
+            )
+
+            $null = Get-Content -LiteralPath $RegistrationTemp -Raw -Encoding UTF8 | ConvertFrom-Json
+            Move-Item -LiteralPath $RegistrationTemp -Destination $RegistrationPath
+            Write-Host 'Local BlackForge registration created.' -ForegroundColor Green
+        }
     }
 } else {
     Write-Host 'BlackForge registration skipped by request.' -ForegroundColor DarkYellow

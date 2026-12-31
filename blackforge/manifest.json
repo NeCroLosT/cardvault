@@ -19,11 +19,29 @@
       "read": true,
       "write": true,
       "execute": true,
-      "scope": ["source", "tests", "scripts", "documentation", "project-configuration"],
+      "scope": [
+        "source",
+        "tests",
+        "scripts",
+        "documentation",
+        "project-configuration"
+      ],
       "outsideProjectRoot": false
     },
-    "protectedPaths": ["%LOCALAPPDATA%/CARDVAULT", "runtime/logs", "user-imports", "backups"],
-    "requiredWorkflow": ["inspect", "plan", "implement", "test", "review", "document"],
+    "protectedPaths": [
+      "%LOCALAPPDATA%/CARDVAULT",
+      "runtime/logs",
+      "user-imports",
+      "backups"
+    ],
+    "requiredWorkflow": [
+      "inspect",
+      "plan",
+      "implement",
+      "test",
+      "review",
+      "document"
+    ],
     "safetyRules": [
       "Do not modify BlackForge Core from this project.",
       "Do not delete or reset user collection data.",
@@ -32,8 +50,16 @@
     ]
   },
   "technology": {
-    "frontend": ["React", "TypeScript", "Vite"],
-    "backend": ["Python", "FastAPI", "SQLite"],
+    "frontend": [
+      "React",
+      "TypeScript",
+      "Vite"
+    ],
+    "backend": [
+      "Python",
+      "FastAPI",
+      "SQLite"
+    ],
     "desktopTarget": "Tauri 2 (future integration)",
     "communication": "REST"
   },
@@ -41,6 +67,10 @@
     "api": "python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8765",
     "frontend": "npm run dev -- --host 127.0.0.1 --port 5173",
     "tests": "python -m pytest -q",
-    "build": "npm run build"
-  }
+    "build": "npm run build",
+    "backup": "Backup-CARDVAULT.cmd",
+    "restore": "Restore-CARDVAULT.cmd",
+    "importCatalog": "Import-CARDVAULT-Catalog.cmd"
+  },
+  "version": "0.3.1"
 }

@@ -1,6 +1,6 @@
 # CARDVAULT Roadmap
 
-## 0.1.0 · First executable shell
+## 0.1.x · First executable shell and hardening
 
 - [x] BlackForge-inspired dark interface.
 - [x] FastAPI local API and SQLite persistence.
@@ -9,25 +9,28 @@
 - [x] Create and list storage locations.
 - [x] CSV export.
 - [x] BlackForge project manifest and agent instructions.
-- [ ] Formal database migration runner.
-- [ ] Production-ready backup/restore and packaging.
+- [x] Formal database migration runner (v2, additive and transactional).
+- [x] SQLite backup/restore API and Windows one-click commands, with pre-restore recovery snapshot.
 
 ## 0.2 · Collection management
 
-- Binders with pages and slots.
-- Boxes, deck boxes, drawers and shelves.
+- [x] Binders with configurable pages and pockets.
+- [x] Assign and move collection entries into exact binder pockets.
+- [x] Register boxes, deck boxes, drawers and shelves as non-page locations.
 - Batch add/edit and duplicate handling.
 - Condition, acquisition date/cost, notes and provenance.
 - Import/export templates and safe import preview.
 
 ## 0.3 · Card and printing catalogue
 
-- Card identity versus printing identity.
-- Multi-language names and region mappings.
-- Sets, sub-sets, promos, events and prize cards.
-- Rarity taxonomy and language/region-specific codes.
-- Source reconciliation, deduplication, confidence and manual verification.
-- Incremental update jobs with import reports.
+- [x] Card identity versus printing identity.
+- [x] Multi-language names and region mappings through ygjson.
+- [x] TCG/OCG set releases and language-specific set names, prefixes and dates.
+- [x] Printing-level rarity, edition, set code and product identifiers.
+- [x] Source provenance, idempotent upsert and pre-import backup.
+- [x] Local catalogue search with language/market filters and pagination.
+- [ ] Import archetypes, sealed products and the legality history/changes ledger.
+- [ ] Independent source reconciliation and manual physical-printing review queue.
 
 ## 0.4 · Scanner
 
