@@ -43,3 +43,8 @@ The source snapshot is prepared, but no remote repository has been created or po
 - The publisher is designed to preserve the local repository history by cloning the local `.git` data into a temporary staging directory before applying the sanitized working-tree contents.
 - The original Windows project folder and its `.git` metadata are not modified by the publication script.
 - Frontend build, Windows script behavior, full source-catalogue import and production readiness remain unverified.
+
+
+## Post-audit publication addendum (2026-12-31)
+
+The `Remote GitHub repository creation and push` row above records the state at the time this audit was prepared. Afterward, the initial publication was completed successfully. The private repository `NeCroLosT/cardvault` was created and verified on GitHub. Its default branch is `main`, pointing to commit `0c979678ff180b0dddbdd81355c105356c07c5be`, whose parent is the preserved baseline `5a227f9a856814ca73e70e318a54ae18358c1ff6`. The publication script reported that the original `G:` working directory, its `.git` history and local database were not modified. Local synchronization remains pending and must be performed separately with a backup and explicit working-tree review.
